@@ -42,6 +42,7 @@ MIN_PHASE_SEC = 240  # skip a phase that would get less than this
 ROUNDS = int(os.environ.get("PLE_ROUNDS", "5"))
 TOKEN_CAP = float(os.environ.get("PLE_TOKEN_CAP", "85e6"))  # the evaluation stops a task at 100M tokens
 # switches for ablation runs
+OWN_MINUTES = float(os.environ.get("PLE_MINUTES", "0"))
 BLIND = os.environ.get("PLE_BLIND", "1") == "1"
 EARNED_STOP = os.environ.get("PLE_EARNED_STOP", "1") == "1"
 MAX_REFUSALS = int(os.environ.get("PLE_MAX_REFUSALS", "5"))  # per phase
@@ -223,6 +224,8 @@ class Job:
     self.session = session
     self.start = time.monotonic()
     left = session.time_left()
+    if OWN_MINUTES and (left is None or left > OWN_MINUTES * 60):  # shorter own dev runs; the submitted entry leaves this unset
+      session.deadline, left = self.start + OWN_MINUTES * 60, OWN_MINUTES * 60
     self.total = left if left and left > 0 else DEFAULT_BUDGET
     self.designer = agent_core.Agent(session)
     self.designer.forbid = (CHECK,)
