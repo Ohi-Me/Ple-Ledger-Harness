@@ -1,0 +1,8 @@
+openai==3.26.1
+websockets==15.0.1
+# view_image: drawings, PDF pages and DXF files as pictures
+pillow==12.3.0
+pypdfium2==5.13.0
+ezdxf==1.4.4
+matplotlib==3.11.2
+numpy==2.2.6
