@@ -232,6 +232,7 @@ class Job:
     self.limits: list[dict] = []
     self.check_src = self.findings = self.asked = ""
     self.waived: dict[str, str] = {}
+    self.settled = False  # repairs of the check program are over: a check that never met the files is no finding any more
     self.vacuous: set[str] = set()  # checks that pass even without any deliverable
     self.blank: set[tuple[str, str]] = set()  # (id, text) of every FAIL that the program prints without any deliverable
     self.summary = ""
@@ -567,6 +568,9 @@ class Job:
       old = results.get(r["id"])
       if old is None or (old["state"] != "FAIL" and r["state"] == "FAIL"):  # one failing item fails the limit
         results[r["id"]] = r
+    if self.settled:
+      for i in self.unread(list(results.values())):
+        results[i] |= {"state": "SKIP", "text": "this check says the same with and without the files: " + results[i]["text"]}
     return list(results.values()), out
 
   def unread(self, results: list[dict]) -> list[str]:
@@ -579,7 +583,9 @@ class Job:
       return
     trace, same = "", self.unread(results)
     if same:
-      trace = (f"These checks print the same FAIL as when no file existed, so they look in the wrong place: {', '.join(same[:40])}.\n")
+      trace = (f"These checks print the same FAIL as when no file existed, so they look in the wrong place: {', '.join(same[:40])}. "
+               f"The harness writes {CHECK}/files.txt anew before every run, with the finished files only. A value of a source document must "
+               f"be read from that document's own absolute path, and the value under test from the finished file.\n")
     listing = await self.sh(f"cat {WORK}/deliverables.txt 2>/dev/null | head -60 | while IFS= read -r f; do ls -ld \"$f\"; done 2>&1", 30)
     trace += f"The finished files (also in files.txt):\n{cut(listing.strip(), 3000)}\nOutput of your program:\n{cut(out.strip()[-3000:], 3000)}"
     log(f"check program does not get through to the files: {len(results)} results, {len(same)} the same as without files")
@@ -697,21 +703,30 @@ class Job:
       if blind and not blind.done():
         blind.cancel()
     ledger = await self.read(f"{WORK}/ledger.md") or ledger
-    results, out = await self.run_blind()
-    if self.check_src and (not results or "Traceback" in out or 2 * len(self.unread(results)) >= len(results)):
+    for _ in range(2):
+      results, out = await self.run_blind()
+      lost = len(self.unread(results))
+      if not self.check_src or (results and "Traceback" not in out and lost < 2 and 4 * lost < len(results)):
+        break
       await self.repair_checker(results, out)
+    self.settled = True
     state = await self.measure("after build")
     await self.sh(SNAPSHOT.format(tag="build"), 300)
 
     reviewer = d.clone("reviewer")
     list_ = "\n".join(json.dumps({k: x.get(k) for k in ("id", "what", "op", "limit", "unit", "hard", "file", "where", "quote", "cases", "readings", "quote_check")},
                                  ensure_ascii=False) for x in self.limits)
+    untested = [r for r in state.blind if r["state"] == "SKIP" and r["hard"]]
+    if untested:
+      log(f"limits the check program could not test, left to the reviewer: {', '.join(r['id'] for r in untested)}")
     review = await self.look(reviewer, "review", self.stop("review"), system=prompts.REVIEW, wrap_note=f"{WORK}/review.md", user=(
         f"# TASK\n{self.task_text}" + section("FILE INDEX", self.index, 6000) + section("DESIGNER'S LEDGER", ledger, 20_000)
         + section("DESIGNER'S SUMMARY", self.summary, 6000)
         + section("CHECKER'S LIMITS (quote_check: did a program find the quote in the cited file?)", list_, 26_000)
         + section("CHECKER'S LIST OF FILES THE TASK ASKS FOR", self.asked, 3000)
         + section("CHECKER'S EXPECTED FINDINGS", self.findings, 9000)
+        + (section("LIMITS NO PROGRAM COULD TEST: open the files and verify each one by hand",
+                   "\n".join(f"- {r['id']}: {r['limit'].get('what', '')} | {r['text']}" for r in untested[:40])) if untested else "")
         + (self.problems(state) or "\n\n# MEASURED BY THE HARNESS\nno broken file and no failed check")))
     await self.take_waivers()
     if review.strip() and review.strip().upper() != "PASS":
