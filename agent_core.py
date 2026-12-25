@@ -73,7 +73,7 @@ FINISH_MARGIN_SEC = 180
 # extra time before FINISH_MARGIN_SEC for a phase to save its note file (dev run 47525: intake ran out of time
 # without writing ledger.md)
 WRAP_NOTE_SEC = int(os.environ.get("WRAP_NOTE_SEC", "240"))
-RETRY_WAITS = (5, 15, 30, 60, 120)
+RETRY_WAITS = (5, 15, 30, 60, 120, 120, 180)
 # How endpoints word an error saying the conversation no longer fits (xAI's:
 # "maximum prompt length is N but the request contains M tokens"). OpenAI's
 # error for too many tools ("'tools': array too long") does not match.
@@ -892,6 +892,7 @@ class Agent:
     self.read_only = False
     self.pictures: list[tuple[str, str]] = []
     self.rewrite: tuple[re.Pattern[str], str] | None = None  # (pattern, replacement) for every command of this role
+    self.sealed: tuple[str, ...] = ()  # files this role may never write itself (the checker makes no design)
     self.own_folders: tuple[str, ...] = ()  # a command that names one of these may also name hidden files
     self.label = "designer"
     self.answer = ""  # this role's last answer; only the designer's is the task's final message
@@ -1748,6 +1749,13 @@ class Agent:
       return (
           "error: that is the designer's unfinished file. Your work must stay"
           " independent of it: use the task text and the project documents"
+      )
+    if name in ("write_file", "edit_file") and any(
+        word in str(args.get("path", "")) for word in self.sealed
+    ):
+      return (
+          "error: the deliverables are the designer's work. Your role only"
+          " checks: keep your own calculation in your own folder"
       )
     if self.rewrite and name == "bash":
       args = {**args, "command": self.rewrite[0].sub(self.rewrite[1], str(args.get("command", "")))}

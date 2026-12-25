@@ -423,7 +423,7 @@ class Job:
     """The blind checker may name the deliverables in its program but not open the designer's drafts."""
     if self.checker:
       out = await self.sh(f"cat {WORK}/deliverables.txt 2>/dev/null", 30)
-      self.checker.hidden = self.secret + tuple(p.strip() for p in out.splitlines() if len(p.strip()) > 8 and p.strip().startswith("/"))
+      self.checker.hidden = self.checker.sealed = self.secret + tuple(p.strip() for p in out.splitlines() if len(p.strip()) > 8 and p.strip().startswith("/"))
 
   async def build(self, ledger: str) -> None:
     d, now, span = self.designer, time.monotonic(), self.room("build")
@@ -455,6 +455,7 @@ class Job:
     """Derives limits, a test program and expected findings from the documents, without any view of the design."""
     c = self.checker = self.designer.clone("checker", forbid=(WORK,))
     c.own_folders, c.hidden = (CHECK,), self.secret
+    c.sealed = self.secret  # it once wrote a design of its own into the delivery folder
     # its program runs as in the harness's own proof: the design does not exist for it yet
     await self.write(f"{DOCS}/hidden.json", json.dumps(sorted({p.rstrip("/") for p in self.secret if p.startswith("/")})))
     await self.write(f"{DOCS}/hidden.py", HIDDEN)
@@ -605,7 +606,7 @@ class Job:
     await self.write(f"{CHECK}/deliverables.txt", self.asked)
     await self.sh(f"cat {WORK}/deliverables.txt > {CHECK}/files.txt", 30)
     self.checker.hidden, self.checker.rewrite = (), None  # the limits are frozen: now it may see how the files are laid out
-    await self.run(self.checker, "repair check.py", time.monotonic() + min(600, self.room("review") * 0.4), keep=True,
+    await self.look(self.checker, "repair check.py", time.monotonic() + min(600, self.room("review") * 0.4), keep=True,
                    user=prompts.CHECKER_REPAIR.format(trace=trace))
     src = await self.read(f"{CHECK}/check.py", 400_000)
     try:
