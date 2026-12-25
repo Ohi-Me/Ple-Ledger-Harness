@@ -72,13 +72,13 @@ echo "$p $f $rc" """
 
 SNAPSHOT = r"""set -e; d=/tmp/ple_work/snap_{tag}; rm -rf "$d"; mkdir -p "$d"
 [ -f /tmp/ple_work/deliverables.txt ] || exit 0
-while IFS= read -r f; do [ -n "$f" ] && [ -e "$f" ] && cp -a --parents "$f" "$d" || true; done < /tmp/ple_work/deliverables.txt
+while IFS= read -r f || [ -n "$f" ]; do [ -n "$f" ] && [ -e "$f" ] && cp -a --parents "$f" "$d" || true; done < /tmp/ple_work/deliverables.txt
 echo snap_ok"""
 RESTORE = r"""d=/tmp/ple_work/snap_{tag}; [ -d "$d" ] && cp -a "$d"/. / && echo restored"""
 
 # Which listed deliverables exist (non-empty)? "NOLIST" when deliverables.txt is missing/empty.
 DELIV_STATUS = r"""f=/tmp/ple_work/deliverables.txt; [ -s "$f" ] || { echo NOLIST; exit 0; }
-while IFS= read -r p; do [ -z "$p" ] && continue; if [ -d "$p" ] && [ -n "$(ls -A "$p")" ]; then echo "OK $p"
+while IFS= read -r p || [ -n "$p" ]; do [ -z "$p" ] && continue; if [ -d "$p" ] && [ -n "$(ls -A "$p")" ]; then echo "OK $p"
 elif [ -f "$p" ] && [ -s "$p" ]; then echo "OK $p"; else echo "MISSING $p"; fi
 done < "$f" """
 
@@ -200,7 +200,7 @@ class State:
     self.gate, self.blind, self.own, self.missing = gate, blind, own, missing
     self.hard = [r for r in blind if r["state"] == "FAIL" and r["hard"]]
     self.soft = [r for r in blind if r["state"] == "FAIL" and not r["hard"]]
-    self.tight = [r for r in blind if r["state"] == "PASS" and r["hard"] and r["margin"] is not None and 0 <= r["margin"] < 2]
+    self.tight = [r for r in blind if r["state"] == "PASS" and r["hard"] and r["margin"] is not None and 0 <= r["margin"] < 0.5]
 
   @property
   def key(self) -> tuple:
@@ -240,6 +240,7 @@ class Job:
     self.blank: set[tuple[str, str]] = set()  # (id, text) of every FAIL that the program prints without any deliverable
     self.summary = ""
     self.refusals = 0
+    self.secret: tuple[str, ...] = ()  # where the design will appear: closed to the checker from the first minute
     self.asked_files: list[str] = []  # files named in the task text that did not exist at the start
 
   # -- time ------------------------------------------------------------------------------------------------------------
@@ -309,6 +310,9 @@ class Job:
       out = await self.sh("for f in " + " ".join(f"'{p}'" for p in named) + '; do [ -e "$f" ] || echo "NEW $f"; done', 30)
       self.asked_files = [line[4:] for line in out.splitlines() if line.startswith("NEW ")]
       log(f"files the task text asks for: {len(self.asked_files)} {shown(self.asked_files, 600)}")
+      folders = sorted({os.path.dirname(p) for p in self.asked_files} - {"/", "", "/tmp", "/app", self.session.workdir})
+      out = await self.sh("for d in " + " ".join(f"'{p}'" for p in folders) + '; do [ -n "$(find "$d" -type f 2>/dev/null | head -1)" ] || echo "EMPTY $d"; done', 60) if folders else ""
+      self.secret = tuple(self.asked_files) + tuple(w for line in out.splitlines() if line.startswith("EMPTY ") for w in (line[6:] + "/", "cd " + line[6:]))
     if not await self.write("/tmp/ple_prep.py", PREP_SRC):
       return
     out = await self.sh("timeout 240 python3 /tmp/ple_prep.py 180", 260)
@@ -419,7 +423,7 @@ class Job:
     """The blind checker may name the deliverables in its program but not open the designer's drafts."""
     if self.checker:
       out = await self.sh(f"cat {WORK}/deliverables.txt 2>/dev/null", 30)
-      self.checker.hidden = tuple(p.strip() for p in out.splitlines() if len(p.strip()) > 8 and p.strip().startswith("/"))
+      self.checker.hidden = self.secret + tuple(p.strip() for p in out.splitlines() if len(p.strip()) > 8 and p.strip().startswith("/"))
 
   async def build(self, ledger: str) -> None:
     d, now, span = self.designer, time.monotonic(), self.room("build")
@@ -450,7 +454,11 @@ class Job:
   async def blind(self) -> None:
     """Derives limits, a test program and expected findings from the documents, without any view of the design."""
     c = self.checker = self.designer.clone("checker", forbid=(WORK,))
-    c.own_folders = (CHECK,)
+    c.own_folders, c.hidden = (CHECK,), self.secret
+    # its program runs as in the harness's own proof: the design does not exist for it yet
+    await self.write(f"{DOCS}/hidden.json", json.dumps(sorted({p.rstrip("/") for p in self.secret if p.startswith("/")})))
+    await self.write(f"{DOCS}/hidden.py", HIDDEN)
+    c.rewrite = (re.compile(r"python3?\s+(?:-\w+\s+)*(?:%s/|\./)?check\.py" % re.escape(CHECK)), f"python3 {DOCS}/hidden.py {CHECK}/check.py")
     tries = unsourced = 0
 
     async def complete(_: str) -> str | None:
@@ -589,13 +597,14 @@ class Job:
       trace = (f"These checks print the same FAIL as when no file existed, so they look in the wrong place: {', '.join(same[:40])}. "
                f"The harness writes {CHECK}/files.txt anew before every run, with the finished files only. A value of a source document must "
                f"be read from that document's own absolute path, and the value under test from the finished file.\n")
-    listing = await self.sh(f"cat {WORK}/deliverables.txt 2>/dev/null | head -60 | while IFS= read -r f; do ls -ld \"$f\"; done 2>&1", 30)
+    listing = await self.sh(f"cat {WORK}/deliverables.txt 2>/dev/null | head -60 | while IFS= read -r f || [ -n \"$f\" ]; do ls -ld \"$f\"; done 2>&1", 30)
     trace += f"The finished files (also in files.txt):\n{cut(listing.strip(), 3000)}\nOutput of your program:\n{cut(out.strip()[-3000:], 3000)}"
     log(f"check program does not get through to the files: {len(results)} results, {len(same)} the same as without files")
     await self.write(f"{CHECK}/check.py", self.check_src)
     await self.write(f"{CHECK}/limits.json", json.dumps(self.limits, indent=1))
     await self.write(f"{CHECK}/deliverables.txt", self.asked)
     await self.sh(f"cat {WORK}/deliverables.txt > {CHECK}/files.txt", 30)
+    self.checker.hidden, self.checker.rewrite = (), None  # the limits are frozen: now it may see how the files are laid out
     await self.run(self.checker, "repair check.py", time.monotonic() + min(600, self.room("review") * 0.4), keep=True,
                    user=prompts.CHECKER_REPAIR.format(trace=trace))
     src = await self.read(f"{CHECK}/check.py", 400_000)
@@ -647,7 +656,7 @@ class Job:
     if rows:
       text += section("LIMITS THAT AN INDEPENDENT CHECK OF YOUR FILES FOUND BROKEN", "\n".join(rows))
     if state.tight:
-      text += section("LIMITS MET WITH LESS THAN 2 % MARGIN (add margin unless the value is exact)",
+      text += section("LIMITS MET BY LESS THAN 0.5 % (make sure that rounding cannot break them; do not enlarge anything that the documents want smallest, lightest or cheapest)",
                       "\n".join(f"- {r['id']}: {r['limit'].get('what', '')} | {r['text']}" for r in state.tight[:15]))
     return text
 
@@ -773,7 +782,9 @@ class Job:
                                      + section("POINTS", found, 20_000) + "\n\n# WHAT TO DO\n" + prompts.FIX_STEP, state, self.may_stop)
       elif not optimised:
         optimised = True
-        state = await self.improve(f"optimise {n}", prompts.OPTIMISE.format(minutes=int(left // 60)), state, self.may_stop)
+        state = await self.improve(f"optimise {n}", prompts.OPTIMISE.format(minutes=int(left // 60)) + (section(
+            "NO PROGRAM COULD TEST THESE LIMITS: after any change verify each one by hand", "\n".join(f"- {r['limit'].get('what', '')}" for r in untested[:30])) if untested else ""),
+                                   state, self.may_stop)
       else:
         break  # clean, attacked and optimised: stop paying for more
     log(f"FINAL {state} waived={len(self.waived)} refusals={self.refusals} tokens={agent_core.SPENT}")

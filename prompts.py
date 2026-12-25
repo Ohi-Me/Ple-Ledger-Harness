@@ -117,8 +117,9 @@ limit:
    FAIL: L07 value=64.2 limit<=58 margin=-10.7% item C3 in the final fill case
    SKIP: L12 why a program cannot test it
    A missing file, key, column or sheet that the task names is a FAIL. Give each check its own try/except, so that \
-one broken part does not stop the rest. Try your program on small made-up files inside """ + CHECK + """ only. If files \
-already exist at the deliverable paths, they are unfinished drafts: neither open them nor adapt your limits to them.
+one broken part does not stop the rest. The deliverable paths are closed to you and to your program while the design \
+is in progress: there every check must say FAIL, and that is correct. To see it pass and fail, let it read small \
+made-up files inside """ + CHECK + """ first.
 Finish with one line saying what you wrote."""
 
 CHECKER_REPAIR = """The designer's files now exist, and your check.py does not get through to them.
@@ -163,8 +164,8 @@ the fix. Reply with that list, or with exactly PASS if you can prove none."""
 
 FIX_STEP = """Work through the points below, most severe first. For each one open the source yourself, decide, and \
 correct the deliverable at its cause. After each change run """ + WORK + """/checks.py again and test every other \
-limit too: a fix for one limit must not break another. Keep at least 3 % margin on limits that your own calculation \
-decides. If a point is wrong, leave the file as it is and say which document proves it. Never leave a deliverable \
+limit too: a fix for one limit must not break another. Keep about 1 % margin where your calculation is \
+approximate, but where the documents want the smallest, lightest or cheapest item, take exactly that item. If a point is wrong, leave the file as it is and say which document proves it. Never leave a deliverable \
 worse or missing.
 When done, answer without calling a tool: list each deliverable (path) with its key results, what you changed, and \
 any point you rejected with its proof."""
@@ -172,7 +173,8 @@ any point you rejected with its proof."""
 OPTIMISE = """All known checks pass, and you still have about {minutes} minutes. If the task has an objective (cost, \
 weight, length, energy, schedule), improve it now without giving up any hard limit or its margin: compute how far the \
 design is from the best possible value, change the biggest contributor first, and keep a change only if every check \
-still passes. If the task has no such objective, read your documents once more as the client's reviewer would and \
+still passes. Do not add size or margin to an item that already passes: a larger item breaks a requirement for the \
+smallest one. If nothing can be improved, change nothing. If the task has no such objective, read your documents once more as the client's reviewer would and \
 state every finding, source and consequence that is still missing.
 When done, answer without calling a tool: what you changed and the results."""
 

@@ -795,6 +795,18 @@ class CutOff(asyncio.TimeoutError):  # pylint: disable=g-bad-exception-name
   """Raised when a streamed reply is cut off by its per-call deadline."""
 
 
+WRITTEN = re.compile(  # text a command only writes into a file: here-documents of cat and tee, quoted text of echo and printf
+    r"(?:cat|tee)\b[^\n]*<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n.*?\n\1\b|(?:echo|printf)\s+(?:-\w+\s+)*(?:'[^']*'|\"[^\"]*\")",
+    re.S,
+)
+
+
+def opens(command: str, paths: tuple[str, ...]) -> bool:
+  """True when a command names one of `paths` other than in text it writes."""
+  rest = WRITTEN.sub(" ", command)
+  return any(p in rest for p in paths)
+
+
 class StreamBadRequest(openai.OpenAIError):  # pylint: disable=g-bad-exception-name
   """Raised when an SSE stream reports a non-retryable bad request error.
 
@@ -879,6 +891,7 @@ class Agent:
     self.hidden: tuple[str, ...] = ()  # files this role may name in a program but not open itself
     self.read_only = False
     self.pictures: list[tuple[str, str]] = []
+    self.rewrite: tuple[re.Pattern[str], str] | None = None  # (pattern, replacement) for every command of this role
     self.own_folders: tuple[str, ...] = ()  # a command that names one of these may also name hidden files
     self.label = "designer"
     self.answer = ""  # this role's last answer; only the designer's is the task's final message
@@ -1727,12 +1740,17 @@ class Agent:
     if (
         name in ("bash", "read_file", "view_image")
         and any(word in named for word in self.hidden)
-        and not any(word in named for word in self.own_folders)
+        and not (
+            any(word in named for word in self.own_folders)
+            and not opens(str(args.get("command", named)), self.hidden)
+        )
     ):
       return (
           "error: that is the designer's unfinished file. Your work must stay"
           " independent of it: use the task text and the project documents"
       )
+    if self.rewrite and name == "bash":
+      args = {**args, "command": self.rewrite[0].sub(self.rewrite[1], str(args.get("command", "")))}
     try:
       if name == "mcp_call":
         name, args = str(args.get("tool", "")), args.get("arguments") or {}
