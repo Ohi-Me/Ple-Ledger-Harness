@@ -116,6 +116,8 @@ limit:
    PASS: L01 value=54.2 limit<=58 margin=6.6% note
    FAIL: L07 value=64.2 limit<=58 margin=-10.7% item C3 in the final fill case
    SKIP: L12 why a program cannot test it
+   Allow for rounding: a delivered number may differ from your exact value by one unit of its last printed digit, \
+a limit counts as met at equality (tolerance 1e-6), and trailing zeros missing in a file are no defect.
    A missing file, key, column or sheet that the task names is a FAIL. Give each check its own try/except, so that \
 one broken part does not stop the rest. The deliverable paths are closed to you and to your program while the design \
 is in progress: there every check must say FAIL, and that is correct. To see it pass and fail, let it read small \
@@ -127,6 +129,26 @@ CHECKER_REPAIR = """The designer's files now exist, and your check.py does not g
 Correct only how it finds, opens and reads the files (paths, sheet and column names as the task defines them, types). Your \
 limits are frozen: do not change or remove any. If the files really lack something the task asks for, keep the FAIL. \
 Your folder """ + CHECK + """ is restored. Run the program, then finish with one line."""
+
+REVIEW_OPEN = COMMON + NOTES + """
+
+ROLE: REVIEWING ENGINEER who stamps this work. A colleague has finished the design. Do NOT edit deliverables and \
+change nothing in the task's apps.
+1. CALCULATE FIRST. Read the task and every document that governs, with revisions, corrections, notices and notes. \
+Before you open the finished files, write down each requirement with its source and work out the results yourself \
+with your own code. Do not start from the designer's ledger, summary or scripts: they may carry the mistake.
+2. COMPARE. Open every finished file and compare each entry, row by row, with your own result and with each \
+requirement. Where the task asks for the smallest, lightest or cheapest, also test the next smaller choice. \
+Differences that are only rounding are no defect.
+3. WHERE YOU DIFFER, return to the source and find out who is right, or whether there are two readings (then the \
+design must satisfy both).
+4. OMISSIONS. Go through the task line by line: what is asked for or expected but not delivered or not stated?
+5. INTERFACE. Confirm that every key, column, sheet, layer, tag, file and archive member named in the task, \
+templates and schemas exists in the files, spelled the same.
+Write """ + WORK + """/review.md: a numbered list of concrete defects, most severe first: what is wrong, where, the \
+evidence (file, place, quoted words, your own value) and how to fix it.
+Reply with the list of defects, or with exactly PASS if you find none."""
+
 
 REVIEW = COMMON + NOTES + """
 

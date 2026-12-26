@@ -732,10 +732,10 @@ class Job:
     untested = [r for r in state.blind if r["state"] == "SKIP" and r["hard"]]
     if untested:
       log(f"limits the check program could not test, left to the reviewer: {', '.join(r['id'] for r in untested)}")
-    review = await self.look(reviewer, "review", self.stop("review"), system=prompts.REVIEW, wrap_note=f"{WORK}/review.md", user=(
+    review = await self.look(reviewer, "review", self.stop("review"), system=prompts.REVIEW if self.limits else prompts.REVIEW_OPEN, wrap_note=f"{WORK}/review.md", user=(
         f"# TASK\n{self.task_text}" + section("FILE INDEX", self.index, 6000) + section("DESIGNER'S LEDGER", ledger, 20_000)
         + section("DESIGNER'S SUMMARY", self.summary, 6000)
-        + section("CHECKER'S LIMITS (quote_check: did a program find the quote in the cited file?)", list_, 26_000)
+        + (section("CHECKER'S LIMITS (quote_check: did a program find the quote in the cited file?)", list_, 26_000) if self.limits else "")
         + section("CHECKER'S LIST OF FILES THE TASK ASKS FOR", self.asked, 3000)
         + section("CHECKER'S EXPECTED FINDINGS", self.findings, 9000)
         + (section("LIMITS NO PROGRAM COULD TEST: open the files and verify each one by hand",
