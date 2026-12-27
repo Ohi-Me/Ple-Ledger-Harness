@@ -1,17 +1,16 @@
-# The Checker Never Sees the Design
+# PLE Ledger: design, calculate-first review, measured fixes
 
 An agent harness for [Physical-Engineering's Last Exam](https://github.com/google-research/ple) (PLE).
 
-One model context designs, a second one checks. The checker works from the same documents, never sees the design, and writes
-a program that recomputes every limit from the finished files. Plain programs in the harness then put the check itself on
-trial before it may judge anything:
+One model context designs. A second one, with a fresh context, first works out the results from the documents and only then
+opens the finished files and compares every entry. Plain programs in the harness open the deliverables, count what is
+missing or broken, and undo any fix round that measures worse.
 
-- **Source:** the quoted words of each limit must be found in the documents.
-- **Empty hand:** with every deliverable hidden, no check may still say PASS.
-- **Contact:** a program that says the same with and without the files never opened them, and goes back.
-- **Waiver:** a finding is dropped as a checker error only with a quote that a program finds.
-
-The harness then measures, fixes, keeps the best version, and optimises only when everything mandatory is clean.
+**Optional blind checker** (`PLE_BLIND: "1"`, off here). It works from the documents alone, never sees the design and writes
+a test program, which must pass four proofs (source quote, empty hand, contact with the files, waiver with a quote) before
+it may judge. In our planted-error test a reader who does its own calculation caught 96 % of the errors with a
+120B model (blind program: 79 %); with a 30B model the blind program was better (42 % against 7 %). On the dev tasks
+neither has been shown to score higher. The write-up has the numbers.
 
 | File | What it does |
 |---|---|
@@ -30,7 +29,8 @@ The harness contacts no host except the model endpoint, never reads graders or `
 
 ## Artifacts
 
-`artifacts/` is exported by the kit's `eval/run.py`. It was generated with a self-hosted Gemma 4 26B A4B; the entry declares
+`artifacts/` is exported by the kit's `eval/run.py`. It holds the 8 dev tasks that were run with this version, generated with a self-hosted
+Gemma 4 26B A4B (six hours per task, `PLE_BLIND: "0"`); the entry declares
 `google-cloud/gemini-4-neon`, which we could not run ourselves. The write-up gives the details.
 
 Apache-2.0. Built on the PLE developer kit; libraries: openai, websockets, Pillow, pypdfium2, ezdxf, matplotlib, numpy.

@@ -1,4 +1,4 @@
-# The checker never sees the design: a harness with an independent, proven checker. Apache-2.0.
+# Design, a reviewer who calculates first, measured fix rounds. Apache-2.0.
 name: ple-ledger
 model_api: google-cloud/gemini-4-neon
 install: >-
@@ -7,3 +7,4 @@ install: >-
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
   REASONING_EFFORT: "high"
+  PLE_BLIND: "0"   # 1 = add the blind checker; see README
