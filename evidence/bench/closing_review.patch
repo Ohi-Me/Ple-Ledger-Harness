@@ -1,0 +1,114 @@
+--- ../entry/harness.py	2026-12-26 06:57:20.737732600 +0530
++++ harness.py	2026-12-28 16:32:15.517246600 +0530
+@@ -6,6 +6,7 @@
+   blind checker     -> in parallel, from the documents alone: limits with literal quotes, a test program, findings
+   reviewer          -> fresh eyes: settles disagreements by the source text, attacks shared assumptions, finds omissions
+   red team          -> once everything passes: looks for what nobody thought of
++  closing review    -> looks at what the last cost-saving round changed
+ 
+ Why: a designer's own checks repeat the designer's misreading of the documents and report zero errors. The harness
+ runs the blind check itself, accepts a waiver only with a quote that a program finds in the documents, keeps the best
+@@ -45,6 +46,7 @@
+ OWN_MINUTES = float(os.environ.get("PLE_MINUTES", "0"))
+ BLIND = os.environ.get("PLE_BLIND", "1") == "1"
+ EARNED_STOP = os.environ.get("PLE_EARNED_STOP", "1") == "1"
++CLOSING = os.environ.get("PLE_CLOSING", "0") == "1"  # review what the last cost-saving round changed
+ MAX_REFUSALS = int(os.environ.get("PLE_MAX_REFUSALS", "5"))  # per phase
+ BUILD_CHECKPOINTS = tuple(float(x) for x in os.environ.get("PLE_BUILD_CHECKPOINTS", "0.25,0.5,0.75").split(","))
+ SAVE_LEDGER_SEC = 420
+@@ -74,6 +76,9 @@
+ [ -f /tmp/ple_work/deliverables.txt ] || exit 0
+ while IFS= read -r f || [ -n "$f" ]; do [ -n "$f" ] && [ -e "$f" ] && cp -a --parents "$f" "$d" || true; done < /tmp/ple_work/deliverables.txt
+ echo snap_ok"""
++# deliverables that differ from the version before the last round, one path per line
++CHANGED = r"""d=/tmp/ple_work/snap_round; [ -d "$d" ] || exit 0
++while IFS= read -r f || [ -n "$f" ]; do [ -n "$f" ] && ! diff -rq "$d/$f" "$f" >/dev/null 2>&1 && echo "CHANGED $f"; done < /tmp/ple_work/deliverables.txt; true"""
+ RESTORE = r"""d=/tmp/ple_work/snap_{tag}; [ -d "$d" ] && cp -a "$d"/. / && echo restored"""
+ 
+ # Which listed deliverables exist (non-empty)? "NOLIST" when deliverables.txt is missing/empty.
+@@ -678,11 +683,11 @@
+       log(f"waiver {w.get('id')}: {'accepted' if ok else 'REJECTED'} ({state}) {shown(w.get('why', ''), 120)}")
+     await self.sh(f"rm -f {WORK}/waive.json", 20)
+ 
+-  async def improve(self, name: str, user: str, before: State, may_stop=None) -> State:
++  async def improve(self, name: str, user: str, before: State, may_stop=None, until: float | None = None) -> State:
+     """One designer round; the files go back to the earlier version when the harness measures them as worse."""
+     self.refusals = 0
+     await self.sh(SNAPSHOT.format(tag="round"), 300)
+-    said = await self.run(self.designer, name, self.stop("fix"), user=user, keep=True, may_stop=may_stop)
++    said = await self.run(self.designer, name, until or self.stop("fix"), user=user, keep=True, may_stop=may_stop)
+     after = await self.measure(f"after {name}")
+     if after.key > before.key:
+       await self.sh(RESTORE.format(tag="round"), 300)
+@@ -694,6 +699,23 @@
+     self.summary = said or self.summary
+     return after
+ 
++  async def closing(self, n: int, state: State, ledger: str) -> State:
++    """A fresh engineer looks at what the cost-saving round changed; without this it would be handed over unseen."""
++    changed = [x[8:] for x in (await self.sh(CHANGED, 120)).splitlines() if x.startswith("CHANGED ")]
++    left = self.room("fix")
++    log(f"closing review: {len(changed)} deliverables changed since the last review, {left / 60:.1f} min left")
++    if not changed or left < 2 * MIN_PHASE_SEC:
++      return state
++    found = await self.look(self.designer.clone("closing"), "closing review", time.monotonic() + left * 0.5, system=prompts.CLOSING,
++                            wrap_note=f"{WORK}/closing.md", user=(
++        f"# TASK\n{self.task_text}" + section("FILE INDEX", self.index, 6000) + section("CHANGED FILES", "\n".join(changed), 4000)
++        + section("WHAT THE DESIGNER SAYS ABOUT THE CHANGES", self.summary, 8000) + section("LEDGER", ledger, 14_000)))
++    if not found.strip() or found.strip().upper() == "PASS" or self.room("fix") < MIN_PHASE_SEC:
++      return state
++    found = await self.read(f"{WORK}/closing.md", 20_000) or found
++    return await self.improve(f"fix {n} (closing review)", f"You have about {self.room('fix') / 60:.0f} minutes. An engineer checked what "
++                              "your last round changed." + section("POINTS", found, 20_000) + "\n\n# WHAT TO DO\n" + prompts.FIX_STEP, state, self.may_stop)
++
+   # -- the job ---------------------------------------------------------------------------------------------------------
+ 
+   async def work(self) -> str:
+@@ -783,9 +805,13 @@
+                                      + section("POINTS", found, 20_000) + "\n\n# WHAT TO DO\n" + prompts.FIX_STEP, state, self.may_stop)
+       elif not optimised:
+         optimised = True
+-        state = await self.improve(f"optimise {n}", prompts.OPTIMISE.format(minutes=int(left // 60)) + (section(
++        # part of the time is kept for the closing review and its fixes, if there is enough for both
++        share = left * 0.55 if CLOSING and left > 4 * MIN_PHASE_SEC else left
++        state = await self.improve(f"optimise {n}", prompts.OPTIMISE.format(minutes=int(share // 60)) + (section(
+             "NO PROGRAM COULD TEST THESE LIMITS: after any change verify each one by hand", "\n".join(f"- {r['limit'].get('what', '')}" for r in untested[:30])) if untested else ""),
+-                                   state, self.may_stop)
++                                   state, self.may_stop, time.monotonic() + share)
++        if share < left:
++          state = await self.closing(n, state, ledger)
+       else:
+         break  # clean, attacked and optimised: stop paying for more
+     log(f"FINAL {state} waived={len(self.waived)} refusals={self.refusals} tokens={agent_core.SPENT}")
+--- ../entry/prompts.py	2026-12-26 06:57:20.860449100 +0530
++++ prompts.py	2026-12-28 16:32:15.487290500 +0530
+@@ -196,10 +196,28 @@
+ weight, length, energy, schedule), improve it now without giving up any hard limit or its margin: compute how far the \
+ design is from the best possible value, change the biggest contributor first, and keep a change only if every check \
+ still passes. Do not add size or margin to an item that already passes: a larger item breaks a requirement for the \
+-smallest one. If nothing can be improved, change nothing. If the task has no such objective, read your documents once more as the client's reviewer would and \
++smallest one. Choose only items that have their own row in the project's catalogues and tables. If nothing can be improved, change nothing. If the task has no such objective, read your documents once more as the client's reviewer would and \
+ state every finding, source and consequence that is still missing.
+ When done, answer without calling a tool: what you changed and the results."""
+ 
++CLOSING = COMMON + NOTES + """
++
++ROLE: CLOSING REVIEW. These files passed a full review. After it the designer changed them once more, to save cost or \
++size, and nobody has looked at those changes. Do NOT edit deliverables and change nothing in the task's apps.
++1. CHANGES. The versions from before are in """ + WORK + """/snap_round, under the same paths. Compare them with the \
++present files and list every value, item and statement that differs.
++2. REAL ITEM. For each product, size, grade or pattern that was changed, find its own row in the catalogue, table or \
++schedule. A row that was extrapolated, scaled, combined or given a new name does not exist and cannot be bought.
++3. SAME QUANTITY. Recompute demand and capacity from the sources with your own code. They must be the same physical \
++quantity, not only have the same unit, and the capacity must carry the resistance or safety factor the source asks for.
++4. SIDE EFFECTS. Check the other mandatory limits that the changed items touch, in every load or operating case, and \
++that all files, drawings, tables and the text now state the same values.
++Only defects of the PRESENT files count. The version from before may itself have been wrong: a mistake that the change \
++removed is no defect, and a changed value that agrees with your own calculation is correct.
++If you can prove a defect in the present files, write """ + WORK + """/closing.md: a numbered list of these defects only, \
++most severe first, each with the file and present value, the evidence, and the value it must have. Reply with that list. \
++If the present files are right, write nothing and reply with exactly one word: PASS"""
++
+ WORK_ORDER = """WORK ORDER. The job below is under way, but one deliverable is still missing. Your only task is to \
+ make this file, complete and correct:
+ {path}

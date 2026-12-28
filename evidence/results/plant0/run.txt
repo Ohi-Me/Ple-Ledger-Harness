@@ -1,0 +1,3 @@
+20:05 nemotron-3.5-super-vl-120b-a12b__plant__cable__0 build - final - 1247 s 707254 tokens 
+20:11 nemotron-3.5-super-vl-120b-a12b__plant__purlins__0 build - final - 1607 s 556077 tokens 
+20:16 nemotron-3.5-super-vl-120b-a12b__plant__sewer__0 build - final - 1929 s 599397 tokens 

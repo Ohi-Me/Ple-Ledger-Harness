@@ -1,0 +1,102 @@
+run,model,harness,checker,limit_minutes,task,graded,score,minutes,input_tokens,output_tokens
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,cooling-water-flush-plan,True,0.0667,83.1,7681969,250636
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,data-center-site-model,True,0,87.0,2369761,270589
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,data-hall-device-takeoff,True,0.0348,83.7,2980955,230202
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,data-hall-mep-routing,False,,84.4,10105525,221379
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,data-hall-mep-routing-offset,False,,84.4,4999315,215525
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,division-26-specifications,True,0,84.3,12327145,254679
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,eor-review-corrections,True,0.0086,84.9,16759111,245631
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,fire-test-validation-memo,True,0,71.1,5409383,202590
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,foundation-strategy,True,0,84.6,14051784,283897
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,frame-extension-method,True,0.2267,72.7,8094904,214351
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,heat-rejection-life-cycle-cost,True,0,84.6,11861620,242842
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,landscape-sheet-revision,True,0.1039,47.4,3953284,134971
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,lv-cable-sizing,True,0.0218,83.7,9710801,271727
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,mv-conveyance-study,True,0.0315,85.3,12970909,272877
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,roof-deck-design,True,0.0571,84.0,10572247,259582
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,seismic-diaphragm-shear,True,0.1109,87.7,12350786,251279
+gemma-v31-b,Gemma 4 26B,v3.1,blind checker,90,wind-diaphragm-shear,True,0,61.2,6965049,211387
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,cooling-water-flush-plan,True,0.075,84.1,5688075,165338
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,data-center-site-model,True,0,83.6,932514,154319
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,data-hall-device-takeoff,True,0.1043,84.2,3717244,140325
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,data-hall-mep-routing,False,,84.3,5650631,172608
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,data-hall-mep-routing-offset,True,0,84.6,5049434,159273
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,division-26-specifications,True,0.0635,84.5,7756695,155310
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,eor-review-corrections,True,0.0188,84.2,13325798,160760
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,fire-test-validation-memo,True,0.1587,65.9,3639721,139959
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,foundation-strategy,True,0,85.0,8523105,161580
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,frame-extension-method,True,0.2,83.8,5416621,172138
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,heat-rejection-life-cycle-cost,True,0,84.3,9422504,141542
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,landscape-sheet-revision,True,0.1039,83.6,3290443,145520
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,lv-cable-sizing,True,0.0249,84.1,6140028,179809
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,mv-conveyance-study,True,0,81.4,6699228,162660
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,roof-deck-design,True,0.0714,71.4,3457284,155177
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,seismic-diaphragm-shear,True,0.1059,83.1,5797788,168692
+gemma-v31-noblind,Gemma 4 26B,v3.1,no checker,90,wind-diaphragm-shear,True,0,85.1,8558760,172826
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,cooling-water-flush-plan,True,0.0583,309.9,9473392,319014
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,data-center-site-model,True,0,342.7,2876444,376540
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,data-hall-device-takeoff,True,0.0696,343.1,7339821,490481
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,division-26-specifications,True,0.0529,341.2,11649731,235594
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,eor-review-corrections,True,0.0549,341.7,14691929,217094
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,fire-test-validation-memo,True,0.149,315.8,7312720,239364
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,foundation-strategy,True,0,341.5,14015516,160123
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,frame-extension-method,True,0.1127,264.1,8815474,254704
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,heat-rejection-life-cycle-cost,True,0.0429,342.2,11889393,332536
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,landscape-sheet-revision,True,0.0519,343.0,10939312,312421
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,lv-cable-sizing,True,0.0099,341.8,10157003,381841
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,mv-conveyance-study,True,0.0347,342.5,9531893,285434
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,roof-deck-design,True,0.0714,343.0,11252110,340403
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,seismic-diaphragm-shear,True,0.1529,341.8,9055536,279072
+v35-blind,Gemma 4 26B,v3.5,blind checker,360,wind-diaphragm-shear,True,0,341.9,10196976,265230
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,cooling-water-flush-plan,True,0.0722,342.4,8319684,294548
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,data-center-site-model,True,0,344.9,3713746,426294
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,data-hall-device-takeoff,True,0,340.4,9710258,497829
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,division-26-specifications,True,0.0135,343.7,12142872,187960
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,eor-review-corrections,True,0.022,340.6,25499152,444564
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,fire-test-validation-memo,True,0.1971,343.6,10131265,282271
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,foundation-strategy,True,0.0375,342.2,10714068,254373
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,frame-extension-method,True,0.1475,212.2,6638953,231278
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,heat-rejection-life-cycle-cost,True,0,299.1,16464103,325000
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,landscape-sheet-revision,True,0.1039,45.0,1325169,52352
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,lv-cable-sizing,True,0.0197,344.2,8727134,324819
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,mv-conveyance-study,True,0,342.3,10567289,285458
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,roof-deck-design,True,0.0286,258.7,9981337,311713
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,seismic-diaphragm-shear,True,0,317.9,8244781,272737
+v35-open,Gemma 4 26B,v3.5,reviewer only (entry),360,wind-diaphragm-shear,True,0,257.6,10345119,300756
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,cooling-water-flush-plan,True,0.0444,22.3,4115660,68122
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,data-center-site-model,True,0,42.2,4523796,148400
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,data-hall-device-takeoff,True,0,11.7,2967753,43692
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,data-hall-mep-routing,False,,61.7,15199033,181577
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,data-hall-mep-routing-offset,False,,18.7,1826362,80220
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,division-26-specifications,True,0,16.0,4014264,53393
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,eor-review-corrections,True,0,17.6,3780042,62751
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,fire-test-validation-memo,True,0.0192,41.5,11394368,143932
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,foundation-strategy,True,0,47.7,12316422,153542
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,frame-extension-method,True,0,15.3,2960795,60887
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,heat-rejection-life-cycle-cost,True,0,21.3,5368377,55947
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,landscape-sheet-revision,True,0.0779,39.1,10731411,141014
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,lv-cable-sizing,True,0,44.2,535518,7012
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,mv-conveyance-study,True,0.0507,34.4,9134674,108775
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,roof-deck-design,True,0,41.4,231423,11334
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,seismic-diaphragm-shear,True,0,48.4,5775277,53669
+gptoss-v3-a,gpt-oss-20b,v3.1,blind checker,90,wind-diaphragm-shear,True,0,20.0,3580112,57405
+gptoss-v31-rest,gpt-oss-20b,v3.1,"blind checker, repeat of 3 tasks after a server failure",90,lv-cable-sizing,True,0,18.6,8593902,101570
+gptoss-v31-rest,gpt-oss-20b,v3.1,"blind checker, repeat of 3 tasks after a server failure",90,roof-deck-design,True,0.0429,28.9,11825263,179334
+gptoss-v31-rest,gpt-oss-20b,v3.1,"blind checker, repeat of 3 tasks after a server failure",90,seismic-diaphragm-shear,True,0.0941,26.0,11485415,152290
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,cooling-water-flush-plan,True,0,97.0,910729,33649
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,data-center-site-model,True,0,97.0,171308,73502
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,data-hall-device-takeoff,True,0.0696,97.0,760913,38393
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,data-hall-mep-routing,True,0,97.0,502097,58031
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,data-hall-mep-routing-offset,True,0,97.0,338503,49060
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,division-26-specifications,True,0,97.0,845083,28387
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,eor-review-corrections,True,0,97.0,741536,19524
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,fire-test-validation-memo,True,0,97.0,1217229,43012
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,foundation-strategy,True,0,97.0,503933,39274
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,frame-extension-method,True,0,97.0,504749,53088
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,heat-rejection-life-cycle-cost,True,0,97.0,783275,32779
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,landscape-sheet-revision,True,0.1039,97.0,746281,40222
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,lv-cable-sizing,True,0,97.0,1198938,62626
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,mv-conveyance-study,True,0,97.0,453966,26209
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,roof-deck-design,True,0,96.8,700736,42318
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,seismic-diaphragm-shear,True,0,97.0,655232,35608
+qwen-v31-a,Qwen3.8-27B,v3.1,blind checker,90,wind-diaphragm-shear,True,0,97.0,565307,32613

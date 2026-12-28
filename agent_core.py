@@ -132,6 +132,9 @@ DELTA_FIELDS = {
 # shared by all roles: pictures are switched off when the endpoint refuses them, and tokens are counted per task
 VISION = {"on": os.environ.get("PLE_VISION", "1") == "1"}
 SPENT = {"input": 0, "output": 0, "cached": 0, "calls": 0}
+# The evaluation ends a task at 100M tokens, cached ones included. harness.py starts no new phase from 85M on (PLE_TOKEN_CAP);
+# a phase that is already running hands over here.
+TOKEN_STOP = float(os.environ.get("PLE_TOKEN_STOP", "92e6"))
 
 client = openai.AsyncOpenAI(
     base_url=os.environ.get("MODEL_BASE_URL"),
@@ -993,6 +996,9 @@ class Agent:
         if note:
           await self.session.log(f"checkpoint: {shown(note)}")
           self.messages.append({"role": "user", "content": note})
+      if SPENT["input"] + SPENT["output"] > TOKEN_STOP:
+        await self.session.log(f"token budget used up ({SPENT['calls']} calls)")
+        return await self.finish("The token budget of this task is used up.")
       left = self.time_left()
       if left is not None and left < wrap_at and self.wrap_note and not wrapped:
         wrapped = True
