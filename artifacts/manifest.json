@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-26T08:17:38Z",
+  "created": "2026-12-28T01:10:54Z",
   "harness": {
     "name": "ple-ledger",
     "model_api": "openai-compatible/gemma4-26b",
@@ -130,6 +130,104 @@
         "filesystem/electrical__lv_cable_sizing__blind/output/submission.zip": "2f123ce1cc0445f41a5d254bec1cff4faa0822cb"
       },
       "final_message": "d4457bde5ae3dcfc34613d671292fc8fb384d7e0",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "out",
+      "trial": "eor-review-corrections__hij6FD6",
+      "ended": "ok",
+      "reward": 0.021961,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "a3b30a861a0df162a81aea00e36e7e1d1fd3532f"
+      },
+      "final_message": "a3fd4caf220d5cd6017ca3200ba71e16dfb1c9a9",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "out",
+      "trial": "landscape-sheet-revision__PSQKcDQ",
+      "ended": "ok",
+      "reward": 0.103896,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/output/Memo_to_Callaway_2026-10-31.docx": "d1f357405b57316f5e5baec54dd9814033d0403b"
+      },
+      "final_message": "da60db7e90a8c8a360d00cb17db953d8e5b329b2",
+      "deleted": [],
+      "skipped": []
+    },
+    "frame-extension-method": {
+      "run": "out",
+      "trial": "frame-extension-method__nqjQs7E",
+      "ended": "ok",
+      "reward": 0.1475,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/field_eng__constructability_4d__blind/output/submission.zip": "581cf11db1bb98c90d8adb3139c9adacc24f173a"
+      },
+      "final_message": "b70b1f36447f7feb5f770e3e86e5e8f91d2822d0",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-hall-device-takeoff": {
+      "run": "out",
+      "trial": "data-hall-device-takeoff__QCSNabB",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task17_ec_0205_d100__blind/output/submission.zip": "8a96361ea216251b8daf3317d436cd17bc54184d"
+      },
+      "final_message": "f996574f88a83261ca83d2d61bdab0b80a69cc99",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "out",
+      "trial": "heat-rejection-life-cycle-cost__uj9kv7k",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__mechanical_task3_ct_heat_lcc__blind/output/submission.zip": "73124b100f1fa6c7d0f35bb617046964e3575e81"
+      },
+      "final_message": "f28b06dc06d7ce692a2918deda49520457a55de7",
+      "deleted": [],
+      "skipped": []
+    },
+    "wind-diaphragm-shear": {
+      "run": "out",
+      "trial": "wind-diaphragm-shear__ubffgRt",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "7e399b295c47354cd5e23812f9014412e1ca43f7"
+      },
+      "final_message": "1193a7bfbc5825fe797a33de31f33beb78ed874a",
+      "deleted": [],
+      "skipped": []
+    },
+    "roof-deck-design": {
+      "run": "out",
+      "trial": "roof-deck-design__gsScGUi",
+      "ended": "ok",
+      "reward": 0.028571,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__structural_task7_roof_deck_design__blind/output/submission.zip": "ecb8cbdfd7bf22bb2006445b6deb8be5df939b1f"
+      },
+      "final_message": "f79b327855d2b617e7be886ca3d0442d517a4eb3",
       "deleted": [],
       "skipped": []
     }

@@ -29,7 +29,7 @@ The harness contacts no host except the model endpoint, never reads graders or `
 
 ## Artifacts
 
-`artifacts/` is exported by the kit's `eval/run.py`. It holds the 8 dev tasks that were run with this version, generated with a self-hosted
+`artifacts/` is exported by the kit's `eval/run.py`. It holds the 15 dev tasks that were run with this version, generated with a self-hosted
 Gemma 4 26B A4B (six hours per task, `PLE_BLIND: "0"`); the entry declares
 `google-cloud/gemini-4-neon`, which we could not run ourselves. The write-up gives the details.
 
