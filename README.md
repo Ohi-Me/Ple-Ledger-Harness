@@ -30,9 +30,14 @@ The harness contacts no host except the model endpoint, never reads graders or `
 ## Artifacts
 
 `artifacts/` is exported by the kit's `eval/run.py`. It holds the 15 dev tasks that we could run and grade, generated with a self-hosted
-Gemma 4 26B A4B (six hours per task, `PLE_BLIND: "0"`) at commit `0c1f917c1d693c2883ca3988ec4b852420d68e5b`. One change of the harness
-came after it: a phase that is already running now stops before the evaluation's limit of 100 M tokens per task (`TOKEN_STOP` in
-`agent_core.py`); none of the runs came near it. The entry declares `google-cloud/gemini-4-neon`, which we could not run ourselves.
+Gemma 4 26B A4B (six hours per task, `PLE_BLIND: "0"`) at commit `0c1f917c1d693c2883ca3988ec4b852420d68e5b`. Two things changed
+after it: a phase that is already running now stops before the evaluation's limit of 100 M tokens per task (`TOKEN_STOP` in
+`agent_core.py`; none of the runs came near it), and `submission.yaml` asks for the reasoning level `xhigh`, the strongest of Gemini 4
+Neon.
+
+All our dev runs, the artifacts included, used settings for a small server instead of those in `submission.yaml`:
+`REASONING_EFFORT=medium`, `COMPACT_AT_TOKENS=50000`, `MAX_OUTPUT_TOKENS=16000`. The entry uses `xhigh` and the defaults, 150,000 and
+32,000. The entry declares `google-cloud/gemini-4-neon`, which we could not run ourselves.
 The write-up gives the details.
 
 ## Evidence

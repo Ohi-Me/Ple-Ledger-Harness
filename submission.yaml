@@ -6,5 +6,5 @@ install: >-
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  REASONING_EFFORT: "high"
+  REASONING_EFFORT: "xhigh"   # the strongest level of Gemini 4 Neon; the harness steps down if a server refuses it
   PLE_BLIND: "0"   # 1 = add the blind checker; see README
